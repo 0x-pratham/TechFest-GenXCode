@@ -1,33 +1,116 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { volunteerSignIn } from "@/app/volunteer/actions";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
+import { PasswordField } from "@/components/password-field";
 
-export default async function VolunteerLoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export const dynamic = "force-dynamic";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  missing: "Enter both your email and password.",
+  invalid: "That email and password don’t match. Check them and try again.",
+  "not-assigned":
+    "This account isn’t set up as a volunteer yet. Ask an event admin to assign you.",
+};
+
+const inputClass =
+  "mt-1.5 block h-12 w-full rounded-lg border border-[#d9cfe6] bg-white px-3.5 text-base text-[#220749] placeholder:text-[#a79bb8] outline-none transition-colors focus:border-[#5f2295] focus:ring-2 focus:ring-[#5f2295]/20";
+
+export default async function VolunteerLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (user) {
     const { data: permission } = await supabase.rpc("event_actor_permission");
     if (permission) redirect("/volunteer/dashboard");
   }
-  const params = await searchParams;
-  const errors: Record<string, string> = {
-    missing: "Enter your email and password.",
-    invalid: "Email or password is incorrect.",
-    "not-assigned": "This account has not been assigned volunteer access. Contact an event admin.",
-  };
-  return <main className="min-h-screen bg-[#fcfaff] px-4 py-12">
-    <section className="mx-auto mt-10 max-w-md rounded-3xl border border-[#eadff5] bg-white p-7 shadow-sm sm:p-9">
-      <p className="eyebrow">GENXCODE EVENT OPERATIONS</p>
-      <h1 className="editorial mt-3 text-4xl text-[#220749]">Volunteer sign in.</h1>
-      <p className="mt-3 text-sm leading-6 text-[#76678a]">Use the account email and password assigned to you by an event admin.</p>
-      {params.error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors[params.error] ?? "Unable to sign in."}</p>}
-      <form action={volunteerSignIn} className="mt-7 space-y-4">
-        <label className="block text-xs font-semibold text-[#57436d]">Email<input required name="email" type="email" autoComplete="username" className="mt-2 w-full rounded-xl border border-[#eadff5] px-4 py-3 text-sm outline-none focus:border-[#5f2295]" /></label>
-        <label className="block text-xs font-semibold text-[#57436d]">Password<input required name="password" type="password" autoComplete="current-password" className="mt-2 w-full rounded-xl border border-[#eadff5] px-4 py-3 text-sm outline-none focus:border-[#5f2295]" /></label>
-        <PendingSubmitButton pendingLabel="Signing in…" className="w-full rounded-full bg-[#5f2295] px-6 py-3 text-sm font-semibold text-white">Sign in to operations</PendingSubmitButton>
-      </form>
-      <a href="/login" className="mt-6 inline-block text-xs font-semibold text-[#69408e]">Participant login</a>
-    </section>
-  </main>;
+
+  const { error } = await searchParams;
+  const errorMessage = error
+    ? (ERROR_MESSAGES[error] ?? "Something went wrong. Try signing in again.")
+    : null;
+
+  return (
+    <main className="flex min-h-dvh flex-col bg-[#fcfaff] text-[#220749] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      <header className="px-5 pt-6 sm:px-8 sm:pt-8">
+        <Link
+          href="/"
+          className="inline-block rounded text-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5f2295]"
+        >
+          GenXCode
+        </Link>
+      </header>
+
+      <div className="flex flex-1 items-start px-5 pb-10 pt-10 sm:items-center sm:justify-center sm:px-8 sm:pt-6">
+        <section className="w-full max-w-sm sm:rounded-2xl sm:border sm:border-[#eadff5] sm:bg-white sm:p-8">
+          <h1 className="editorial text-3xl font-bold leading-tight tracking-tight sm:text-[2rem]">
+            Volunteer sign in
+          </h1>
+          <p className="mt-2 text-[15px] leading-6 text-[#5c4f6e]">
+            Use the email and password an event admin gave you.
+          </p>
+
+          {errorMessage && (
+            <p
+              role="alert"
+              className="mt-5 rounded-lg border-l-4 border-[#be123c] bg-[#fff1f2] px-3.5 py-3 text-sm leading-5 text-[#9f1239]"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          <form action={volunteerSignIn} className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="email"
+                className="text-sm font-semibold text-[#3b2a52]"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                required
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-invalid={error ? true : undefined}
+                className={inputClass}
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <PasswordField id="password" name="password" className={inputClass} />
+
+            <PendingSubmitButton
+              pendingLabel="Signing in…"
+              className="h-12 w-full rounded-lg bg-[#5f2295] px-6 text-base font-semibold text-white transition-colors hover:bg-[#531d83] active:bg-[#471870] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f2295]"
+            >
+              Sign in
+            </PendingSubmitButton>
+          </form>
+
+          <p className="mt-8 text-sm text-[#5c4f6e]">
+            Registered for the event instead?{" "}
+            <Link
+              href="/login"
+              className="inline-block py-2 font-semibold text-[#5f2295] underline underline-offset-4 hover:text-[#220749]"
+            >
+              Participant login
+            </Link>
+          </p>
+        </section>
+      </div>
+    </main>
+  );
 }

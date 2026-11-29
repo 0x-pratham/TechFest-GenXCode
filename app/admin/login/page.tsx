@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { adminSignIn } from "@/app/admin/login/actions";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
+import { PasswordField } from "@/components/password-field";
 
 export const dynamic = "force-dynamic";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  missing: "Enter your admin email and password.",
-  invalid: "Email or password is incorrect.",
-  "not-admin": "This account does not have administrator access.",
+  missing: "Enter both your email and password.",
+  invalid: "That email and password don’t match. Check them and try again.",
+  "not-admin":
+    "This account can’t open the admin panel. Ask an existing admin to grant access.",
 };
+
+const inputClass =
+  "mt-1.5 block h-12 w-full rounded-lg border border-[#d9cfe6] bg-white px-3.5 text-base text-[#1b053e] placeholder:text-[#a79bb8] outline-none transition-colors focus:border-[#5f2295] focus:ring-2 focus:ring-[#5f2295]/20";
 
 export default async function AdminLoginPage({
   searchParams,
@@ -35,75 +39,95 @@ export default async function AdminLoginPage({
     }
   }
 
-  const params = await searchParams;
+  const { error } = await searchParams;
+  const errorMessage = error
+    ? (ERROR_MESSAGES[error] ?? "Something went wrong. Try signing in again.")
+    : null;
 
   return (
-    <main className="min-h-screen bg-[#f9f6f1] px-4 py-12 text-[#1b053e]">
-      <section className="mx-auto mt-10 max-w-md rounded-3xl border border-[#e3dbd0] bg-white p-7 shadow-[0_12px_36px_rgba(27,5,62,0.05)] sm:p-9">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#eadff5] bg-[#faf7ff] px-3 py-1 text-xs font-semibold text-[#5f2295]">
-          <ShieldCheck size={14} />
-          <span>GenXCode Admin Console</span>
-        </div>
+    <main className="flex min-h-dvh flex-col bg-[#f9f6f1] text-[#1b053e] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      {/* Top bar: just the wordmark, like a real product */}
+      <header className="px-5 pt-6 sm:px-8 sm:pt-8">
+        <Link
+          href="/"
+          className="inline-block rounded text-lg font-bold tracking-tight text-[#1b053e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5f2295]"
+        >
+          GenXCode
+        </Link>
+      </header>
 
-        <h1 className="editorial mt-4 text-4xl font-bold tracking-tight text-[#1b053e]">
-          Admin sign in.
-        </h1>
-        <p className="mt-2.5 text-sm leading-6 text-[#5c4f6e]">
-          Sign in directly with your administrator email and password to manage
-          the event, operations, and submissions.
-        </p>
-
-        {params.error && (
-          <p
-            role="alert"
-            className="mt-5 rounded-xl border border-[#f5c2c7] bg-[#fff1f2] p-3 text-xs font-semibold text-[#be123c] sm:text-sm"
-          >
-            {ERROR_MESSAGES[params.error] ?? "Unable to sign in."}
+      <div className="flex flex-1 items-start px-5 pb-10 pt-10 sm:items-center sm:justify-center sm:px-8 sm:pt-6">
+        {/* Flat on mobile (no card-in-a-page), bordered panel from sm up */}
+        <section className="w-full max-w-sm sm:rounded-2xl sm:border sm:border-[#e3dbd0] sm:bg-white sm:p-8">
+          <h1 className="editorial text-3xl font-bold leading-tight tracking-tight sm:text-[2rem]">
+            Admin sign in
+          </h1>
+          <p className="mt-2 text-[15px] leading-6 text-[#5c4f6e]">
+            Use the email and password your team set up for you.
           </p>
-        )}
 
-        <form action={adminSignIn} className="mt-7 space-y-4">
-          <label className="block text-xs font-semibold text-[#57436d]">
-            Admin Email
-            <input
-              required
-              name="email"
-              type="email"
-              autoComplete="username"
-              className="mt-2 w-full rounded-xl border border-[#eadff5] bg-white px-4 py-3 text-sm text-[#1b053e] outline-none transition focus:border-[#5f2295] focus:ring-2 focus:ring-purple-100"
-              placeholder="admin@genxcode.in"
-            />
-          </label>
+          {errorMessage && (
+            <p
+              role="alert"
+              className="mt-5 rounded-lg border-l-4 border-[#be123c] bg-[#fff1f2] px-3.5 py-3 text-sm leading-5 text-[#9f1239]"
+            >
+              {errorMessage}
+            </p>
+          )}
 
-          <label className="block text-xs font-semibold text-[#57436d]">
-            Password
-            <input
-              required
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              className="mt-2 w-full rounded-xl border border-[#eadff5] bg-white px-4 py-3 text-sm text-[#1b053e] outline-none transition focus:border-[#5f2295] focus:ring-2 focus:ring-purple-100"
-              placeholder="••••••••"
-            />
-          </label>
+          <form action={adminSignIn} className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="email"
+                className="text-sm font-semibold text-[#3b2a52]"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                required
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-invalid={error ? true : undefined}
+                className={inputClass}
+                placeholder="you@genxcode.in"
+              />
+            </div>
 
-          <PendingSubmitButton
-            pendingLabel="Signing in…"
-            className="mt-2 w-full rounded-full bg-gradient-to-b from-[#6828a2] to-[#4f1982] px-6 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(95,34,149,0.22)] transition hover:from-[#7530b5] hover:to-[#5a1e94]"
-          >
-            Sign in to Admin Panel
-          </PendingSubmitButton>
-        </form>
+            <PasswordField id="password" name="password" className={inputClass} />
 
-        <div className="mt-6 flex items-center justify-between border-t border-[#f0e8f8] pt-4 text-xs font-semibold text-[#69408e]">
-          <Link href="/volunteer/login" className="hover:text-[#1b053e]">
-            Volunteer login
-          </Link>
-          <Link href="/login" className="hover:text-[#1b053e]">
-            Participant login
-          </Link>
-        </div>
-      </section>
+            <PendingSubmitButton
+              pendingLabel="Signing in…"
+              className="h-12 w-full rounded-lg bg-[#5f2295] px-6 text-base font-semibold text-white transition-colors hover:bg-[#531d83] active:bg-[#471870] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f2295]"
+            >
+              Sign in
+            </PendingSubmitButton>
+          </form>
+
+          <p className="mt-8 text-sm text-[#5c4f6e]">
+            Not an admin?{" "}
+            <Link
+              href="/volunteer/login"
+              className="inline-block py-2 font-semibold text-[#5f2295] underline underline-offset-4 hover:text-[#1b053e]"
+            >
+              Volunteer login
+            </Link>{" "}
+            or{" "}
+            <Link
+              href="/login"
+              className="inline-block py-2 font-semibold text-[#5f2295] underline underline-offset-4 hover:text-[#1b053e]"
+            >
+              Participant login
+            </Link>
+            .
+          </p>
+        </section>
+      </div>
     </main>
   );
 }
