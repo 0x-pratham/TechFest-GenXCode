@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  AlertCircle,
   CalendarCog,
-  CheckCircle2,
   ExternalLink,
   FileText,
+  FolderGit2,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -23,6 +22,9 @@ import {
   ADMIN_PRIMARY_BTN,
   ADMIN_SECONDARY_BTN,
 } from "@/components/admin/admin-styles";
+import { AdminMobileNav } from "@/components/admin/admin-nav-and-sync";
+import { FlashToast } from "@/components/admin/flash-toast";
+import { BackToTopButton } from "@/components/admin/back-to-top-button";
 import { reviewSubmission, updateSubmissionWindow } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +51,8 @@ const SAVED_MESSAGES: Record<string, string> = {
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
-  window: "Could not update the submission window. Check the closing date and retry.",
+  window:
+    "Could not update the submission window. Check the closing date and retry.",
   review: "Could not save the project review. Check the score and retry.",
 };
 
@@ -179,124 +182,133 @@ export default async function AdminSubmissionsPage({
     profile?.full_name?.trim().split(/\s+/)[0] || "Organizer";
   const staffCode = formatStaffIdentifier(profile?.full_name);
 
+  const signOutControl = (
+    <form action={signOut}>
+      <PendingSubmitButton
+        pendingLabel="Signing out…"
+        className="group/signout min-h-11 !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
+      >
+        <LogOut
+          size={14}
+          className="text-[#6828a2] transition-colors duration-100 group-hover/signout:text-[#e11d48] group-active/signout:text-[#be123c]"
+        />
+        <span>Sign out</span>
+      </PendingSubmitButton>
+    </form>
+  );
+
   return (
     <main className="min-h-screen bg-[#f9f6f1] text-[#1b053e]">
       <Navbar>
-        <Link href="/admin">
-          <CalendarCog size={14} className="text-[#6828a2]" />
-          <span>Event setup</span>
-        </Link>
-
-        <Link href="/admin/operations">
-          <SlidersHorizontal size={14} className="text-[#6828a2]" />
-          <span>Operations</span>
-        </Link>
-
-        <Link href="/dashboard">
-          <LayoutDashboard size={14} className="text-[#6828a2]" />
-          <span>Dashboard</span>
-        </Link>
-
-        <form action={signOut}>
-          <PendingSubmitButton
-            pendingLabel="Signing out…"
-            className="group/signout !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
+        <div className="hidden items-center gap-2 md:flex">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
           >
-            <LogOut
-              size={14}
-              className="text-[#6828a2] transition-colors duration-100 group-hover/signout:text-[#e11d48] group-active/signout:text-[#be123c]"
-            />
-            <span>Sign out</span>
-          </PendingSubmitButton>
-        </form>
+            <CalendarCog size={14} className="text-[#6828a2]" />
+            <span>Event setup</span>
+          </Link>
+
+          <Link
+            href="/admin/operations"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
+          >
+            <SlidersHorizontal size={14} className="text-[#6828a2]" />
+            <span>Operations</span>
+          </Link>
+
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
+          >
+            <LayoutDashboard size={14} className="text-[#6828a2]" />
+            <span>Dashboard</span>
+          </Link>
+
+          {signOutControl}
+        </div>
+
+        <AdminMobileNav signOutSlot={signOutControl} />
       </Navbar>
 
-      <div className="container-shell pb-20 pt-24 sm:pt-32">
-        <header className="border-b border-[#e8e0d8] pb-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#6d627a]">
-            <p className="editorial text-[15px] italic text-[#6828a2] sm:text-[16px]">
-              Take Off With GenXCode
-            </p>
-            <p className="font-mono text-[11px] text-[#5e536b] sm:text-[11.5px]">
-              Signed in as {firstName} · {staffCode}
-            </p>
-          </div>
+      <div className="container-shell pb-24 pt-20 sm:pb-20 sm:pt-32">
+        <header className="border-b border-[#e8e0d8] pb-4 sm:pb-6">
+          <p className="editorial text-[15px] italic text-[#6828a2] sm:text-base">
+            Take Off With GenXCode
+          </p>
 
-          <h1 className="editorial mt-2 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#1b053e] sm:text-5xl">
+          <h1 className="editorial mt-1 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#1b053e] sm:mt-2 sm:text-5xl">
             Project submissions
           </h1>
 
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#524661] sm:text-[15px]">
+          <p className="mt-1 truncate font-mono text-xs text-[#5e536b]">
+            Signed in as {firstName} · {staffCode}
+          </p>
+
+          <p className="mt-2 text-sm leading-relaxed text-[#524661] sm:hidden">
+            Manage submission window and review student builds.
+          </p>
+          <p className="mt-3 hidden max-w-2xl text-[15px] leading-relaxed text-[#524661] sm:block">
             Control the submission portal window, inspect repositories and pitch
             decks, and score solo hackathon projects.
           </p>
 
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <div className="rounded-2xl border border-[#e3dbd0] bg-white p-4 shadow-[0_6px_22px_rgba(27,5,62,0.025)]">
-              <dt className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6d627a]">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-4 sm:gap-4">
+            <a
+              href="#submission-list"
+              className="flex min-h-14 flex-col justify-center rounded-2xl border border-[#e3dbd0] bg-white p-3.5 shadow-[0_6px_22px_rgba(27,5,62,0.025)] transition-colors hover:border-[#6828a2] sm:p-4"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#6d627a]">
                 Total received
-              </dt>
-              <dd className="editorial mt-1.5 text-3xl font-bold tabular-nums text-[#1b053e]">
+              </span>
+              <span className="editorial mt-1 text-2xl font-bold tabular-nums text-[#1b053e] sm:mt-1.5 sm:text-3xl">
                 {counts.total}
-              </dd>
-            </div>
+              </span>
+            </a>
 
-            <div className="rounded-2xl border border-[#e3dbd0] bg-white p-4 shadow-[0_6px_22px_rgba(27,5,62,0.025)]">
-              <dt className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6d627a]">
+            <a
+              href="#submission-list"
+              className="flex min-h-14 flex-col justify-center rounded-2xl border border-[#e3dbd0] bg-white p-3.5 shadow-[0_6px_22px_rgba(27,5,62,0.025)] transition-colors hover:border-[#6828a2] sm:p-4"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#6d627a]">
                 In review queue
-              </dt>
-              <dd className="editorial mt-1.5 text-3xl font-bold tabular-nums text-[#6828a2]">
+              </span>
+              <span className="editorial mt-1 text-2xl font-bold tabular-nums text-[#6828a2] sm:mt-1.5 sm:text-3xl">
                 {counts.pending}
-              </dd>
-            </div>
+              </span>
+            </a>
 
-            <div className="rounded-2xl border border-[#e3dbd0] bg-white p-4 shadow-[0_6px_22px_rgba(27,5,62,0.025)]">
-              <dt className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6d627a]">
+            <a
+              href="#submission-list"
+              className="flex min-h-14 flex-col justify-center rounded-2xl border border-[#e3dbd0] bg-white p-3.5 shadow-[0_6px_22px_rgba(27,5,62,0.025)] transition-colors hover:border-[#6828a2] sm:p-4"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#6d627a]">
                 Shortlisted
-              </dt>
-              <dd className="editorial mt-1.5 text-3xl font-bold tabular-nums text-[#1b7a37]">
+              </span>
+              <span className="editorial mt-1 text-2xl font-bold tabular-nums text-[#1b7a37] sm:mt-1.5 sm:text-3xl">
                 {counts.shortlisted}
-              </dd>
-            </div>
+              </span>
+            </a>
 
-            <div className="rounded-2xl border border-[#e3dbd0] bg-white p-4 shadow-[0_6px_22px_rgba(27,5,62,0.025)]">
-              <dt className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6d627a]">
+            <a
+              href="#submission-list"
+              className="flex min-h-14 flex-col justify-center rounded-2xl border border-[#e3dbd0] bg-white p-3.5 shadow-[0_6px_22px_rgba(27,5,62,0.025)] transition-colors hover:border-[#6828a2] sm:p-4"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#6d627a]">
                 Winners
-              </dt>
-              <dd className="editorial mt-1.5 text-3xl font-bold tabular-nums text-[#1b053e]">
+              </span>
+              <span className="editorial mt-1 text-2xl font-bold tabular-nums text-[#1b053e] sm:mt-1.5 sm:text-3xl">
                 {counts.winners}
-              </dd>
-            </div>
-          </dl>
+              </span>
+            </a>
+          </div>
         </header>
 
-        {params.saved && (
-          <div
-            role="status"
-            className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#bfe6c9] bg-[#eefaf1] px-4 py-3 text-xs font-semibold text-[#1b7a37] sm:text-sm"
-          >
-            <CheckCircle2 size={16} className="shrink-0" />
-            <span>
-              {SAVED_MESSAGES[params.saved] ?? "Changes saved successfully."}
-            </span>
-          </div>
-        )}
-
-        {params.error && (
-          <div
-            role="alert"
-            className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#f5c2c7] bg-[#fff1f2] px-4 py-3 text-xs font-semibold text-[#be123c] sm:text-sm"
-          >
-            <AlertCircle size={16} className="shrink-0" />
-            <span>
-              {ERROR_MESSAGES[params.error] ??
-                "Could not save changes. Check the fields and try again."}
-            </span>
-          </div>
-        )}
-
-        <section className="mt-8 overflow-hidden rounded-2xl border border-[#e3dbd0] bg-white shadow-[0_8px_28px_rgba(27,5,62,0.03)]">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebe4dc] bg-[#fdfcfa] px-5 py-5 sm:px-7">
+        <section
+          id="submission-window"
+          className="mt-6 scroll-mt-24 overflow-hidden rounded-2xl border border-[#e3dbd0] bg-white shadow-[0_8px_28px_rgba(27,5,62,0.03)] sm:mt-8 sm:scroll-mt-32"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebe4dc] bg-[#fdfcfa] px-4 py-4 sm:px-7 sm:py-5">
             <div className="flex items-center gap-3.5">
               <span
                 className={`grid size-11 shrink-0 place-items-center rounded-xl border ${
@@ -308,7 +320,7 @@ export default async function AdminSubmissionsPage({
                 {effectiveOpen ? <Unlock size={20} /> : <Lock size={20} />}
               </span>
               <div>
-                <p className="editorial text-[14px] italic text-[#6828a2]">
+                <p className="editorial text-sm italic text-[#6828a2]">
                   Portal Access Control
                 </p>
                 <h2 className="editorial text-xl font-bold text-[#1b053e] sm:text-2xl">
@@ -320,7 +332,7 @@ export default async function AdminSubmissionsPage({
             </div>
 
             <span
-              className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
+              className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${
                 effectiveOpen
                   ? "border-[#bfe6c9] bg-[#eefaf1] text-[#1b7a37]"
                   : "border-[#e3dbd0] bg-[#faf7f2] text-[#6d627a]"
@@ -330,13 +342,13 @@ export default async function AdminSubmissionsPage({
             </span>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-7">
             <form
               key={`window-${effectiveOpen}-${closeValue}`}
               action={updateSubmissionWindow}
               className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
             >
-              <label className="flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border border-[#e3dbd0] bg-[#faf7f2] px-4 py-3 text-xs font-semibold text-[#1b053e] transition-colors hover:border-[#c7a6f3] sm:text-sm">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[#e3dbd0] bg-[#faf7f2] px-4 py-3 text-sm font-semibold text-[#1b053e] transition-colors hover:border-[#c7a6f3]">
                 <input
                   type="checkbox"
                   name="is_open"
@@ -355,13 +367,13 @@ export default async function AdminSubmissionsPage({
                   type="datetime-local"
                   name="closes_at"
                   defaultValue={closeValue}
-                  className={ADMIN_FIELD_CLASS}
+                  className={`${ADMIN_FIELD_CLASS} min-h-11 text-base sm:text-sm`}
                 />
               </div>
 
               <PendingSubmitButton
                 pendingLabel="Saving window…"
-                className={`${ADMIN_PRIMARY_BTN} w-full justify-center sm:w-auto`}
+                className={`${ADMIN_PRIMARY_BTN} min-h-11 w-full justify-center text-sm sm:w-auto`}
               >
                 Save window
               </PendingSubmitButton>
@@ -374,7 +386,10 @@ export default async function AdminSubmissionsPage({
           </div>
         </section>
 
-        <section className="mt-8 space-y-5">
+        <section
+          id="submission-list"
+          className="mt-6 scroll-mt-24 space-y-4 sm:mt-8 sm:scroll-mt-32 sm:space-y-5"
+        >
           {rows.map((s, index) => {
             const reg = registrationMap.get(s.registration_id);
             const problem = problemMap.get(s.problem_statement_id);
@@ -390,7 +405,7 @@ export default async function AdminSubmissionsPage({
                 key={s.id}
                 className="min-w-0 overflow-hidden rounded-2xl border border-[#e3dbd0] bg-white shadow-[0_8px_28px_rgba(27,5,62,0.03)]"
               >
-                <div className="p-5 sm:p-7">
+                <div className="p-4 sm:p-7">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#6d627a]">
@@ -403,11 +418,11 @@ export default async function AdminSubmissionsPage({
                         </span>
                       </div>
 
-                      <h2 className="editorial mt-1.5 text-2xl font-bold text-[#1b053e]">
+                      <h2 className="editorial mt-1.5 break-words text-xl font-bold text-[#1b053e] sm:text-2xl">
                         {s.project_title || "Untitled project"}
                       </h2>
 
-                      <p className="mt-1 text-xs text-[#5c4f6e]">
+                      <p className="mt-1 break-words text-xs text-[#5c4f6e] sm:text-sm">
                         <strong className="font-semibold text-[#1b053e]">
                           {reg?.name ?? "Participant"}
                         </strong>
@@ -422,7 +437,7 @@ export default async function AdminSubmissionsPage({
                     </span>
                   </div>
 
-                  <div className="mt-4 rounded-xl border border-[#ebe4dc] bg-[#faf7f2] px-4 py-2.5 text-xs">
+                  <div className="mt-4 rounded-xl border border-[#ebe4dc] bg-[#faf7f2] px-4 py-2.5 text-xs sm:text-sm">
                     <span className="font-bold uppercase tracking-wider text-[#6d627a]">
                       Track:{" "}
                     </span>
@@ -436,10 +451,10 @@ export default async function AdminSubmissionsPage({
 
                   {s.description && (
                     <div className="mt-4">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#6d627a]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#6d627a]">
                         Project summary
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[#3d2b54]">
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#3d2b54]">
                         {s.description}
                       </p>
                     </div>
@@ -447,10 +462,10 @@ export default async function AdminSubmissionsPage({
 
                   {s.solution_features && (
                     <div className="mt-4">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#6d627a]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#6d627a]">
                         Key features &amp; architecture
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[#524661]">
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#524661]">
                         {s.solution_features}
                       </p>
                     </div>
@@ -459,11 +474,12 @@ export default async function AdminSubmissionsPage({
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     {s.github_url && (
                       <a
-                        className={ADMIN_SECONDARY_BTN}
+                        className={`${ADMIN_SECONDARY_BTN} min-h-11 inline-flex items-center gap-1.5`}
                         href={s.github_url}
                         target="_blank"
                         rel="noreferrer"
                       >
+                        <FolderGit2 size={14} className="text-[#6828a2]" />
                         <span>GitHub repository</span>
                         <ExternalLink size={13} className="text-[#6828a2]" />
                       </a>
@@ -471,7 +487,7 @@ export default async function AdminSubmissionsPage({
 
                     {s.production_url && (
                       <a
-                        className={ADMIN_SECONDARY_BTN}
+                        className={`${ADMIN_SECONDARY_BTN} min-h-11 inline-flex items-center gap-1.5`}
                         href={s.production_url}
                         target="_blank"
                         rel="noreferrer"
@@ -483,12 +499,12 @@ export default async function AdminSubmissionsPage({
 
                     {signedUrl && (
                       <a
-                        className={ADMIN_SECONDARY_BTN}
+                        className={`${ADMIN_SECONDARY_BTN} min-h-11 inline-flex items-center gap-1.5`}
                         href={signedUrl}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <FileText size={13} className="text-[#6828a2]" />
+                        <FileText size={14} className="text-[#6828a2]" />
                         <span>Presentation deck</span>
                       </a>
                     )}
@@ -512,7 +528,7 @@ export default async function AdminSubmissionsPage({
                         id={`status-${s.id}`}
                         name="status"
                         defaultValue={s.status}
-                        className={ADMIN_FIELD_CLASS}
+                        className={`${ADMIN_FIELD_CLASS} min-h-11 text-base sm:text-sm`}
                       >
                         {STATUS_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -533,12 +549,13 @@ export default async function AdminSubmissionsPage({
                         id={`score-${s.id}`}
                         name="score"
                         type="number"
+                        inputMode="decimal"
                         min="0"
                         max="100"
                         step="0.01"
                         placeholder="e.g. 86.5"
                         defaultValue={s.score ?? ""}
-                        className={ADMIN_FIELD_CLASS}
+                        className={`${ADMIN_FIELD_CLASS} min-h-11 text-base sm:text-sm`}
                       />
                     </div>
 
@@ -555,12 +572,12 @@ export default async function AdminSubmissionsPage({
                         rows={2}
                         placeholder="Internal evaluation notes (not visible to participants)…"
                         defaultValue={s.judge_remarks ?? ""}
-                        className={ADMIN_FIELD_CLASS}
+                        className={`${ADMIN_FIELD_CLASS} text-base sm:text-sm`}
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
-                      <span className="text-[11.5px] text-[#6d627a]">
+                    <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                      <span className="text-xs text-[#6d627a]">
                         {typeof s.score === "number"
                           ? `Current score: ${s.score} / 100`
                           : "Unscored"}
@@ -568,7 +585,7 @@ export default async function AdminSubmissionsPage({
 
                       <PendingSubmitButton
                         pendingLabel="Saving review…"
-                        className={ADMIN_PRIMARY_BTN}
+                        className={`${ADMIN_PRIMARY_BTN} min-h-11 w-full justify-center text-sm sm:w-auto`}
                       >
                         Save review
                       </PendingSubmitButton>
@@ -580,7 +597,7 @@ export default async function AdminSubmissionsPage({
           })}
 
           {rows.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-[#dcd0ec] bg-white p-12 text-center">
+            <div className="rounded-2xl border border-dashed border-[#dcd0ec] bg-white p-8 text-center sm:p-12">
               <p className="editorial text-xl font-bold text-[#1b053e]">
                 No project submissions yet
               </p>
@@ -595,6 +612,27 @@ export default async function AdminSubmissionsPage({
           )}
         </section>
       </div>
+
+      {params.saved && (
+        <FlashToast
+          key={`saved-${params.saved}`}
+          type="success"
+          message={SAVED_MESSAGES[params.saved] ?? "Changes saved successfully."}
+        />
+      )}
+
+      {params.error && (
+        <FlashToast
+          key={`error-${params.error}`}
+          type="error"
+          message={
+            ERROR_MESSAGES[params.error] ??
+            "Could not save changes. Check the fields and try again."
+          }
+        />
+      )}
+
+      <BackToTopButton />
     </main>
   );
 }

@@ -1,10 +1,7 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  AlertCircle,
   CalendarCog,
-  CheckCircle2,
   FolderGit2,
   LayoutDashboard,
   LogOut,
@@ -15,6 +12,12 @@ import { signOut } from "@/app/dashboard/actions";
 import { Navbar } from "@/components/navbar";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { formatStaffIdentifier } from "@/lib/format-staff-identifier";
+import {
+  AdminLiveSync,
+  AdminMobileNav,
+} from "@/components/admin/admin-nav-and-sync";
+import { FlashToast } from "@/components/admin/flash-toast";
+import { BackToTopButton } from "@/components/admin/back-to-top-button";
 
 import { OperationsLiveWorkspace } from "@/components/admin/operations/operations-live-workspace";
 import type { OperationsSummary } from "@/components/admin/operations/operations-types";
@@ -180,94 +183,112 @@ export default async function OperationsAdminPage({
 
   const staffCode = formatStaffIdentifier(profile?.full_name);
 
+  const signOutControl = (
+    <form action={signOut}>
+      <PendingSubmitButton
+        pendingLabel="Signing out…"
+        className="group/signout min-h-11 !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
+      >
+        <LogOut
+          size={14}
+          className="text-[#6828a2] transition-colors duration-100 group-hover/signout:text-[#e11d48] group-active/signout:text-[#be123c]"
+        />
+        <span>Sign out</span>
+      </PendingSubmitButton>
+    </form>
+  );
+
   return (
     <main className="min-h-screen bg-[#f9f6f1] text-[#1b053e]">
-      {/* Universal Floating Navbar (No Subnav) */}
+      <AdminLiveSync />
+
+      {/* Universal Floating Navbar with Mobile Menu */}
       <Navbar>
-        <Link href="/admin">
-          <CalendarCog size={14} className="text-[#6828a2]" />
-          <span>Event setup</span>
-        </Link>
-
-        <Link href="/admin/submissions">
-          <FolderGit2 size={14} className="text-[#6828a2]" />
-          <span>Submissions</span>
-        </Link>
-
-        <Link href="/dashboard">
-          <LayoutDashboard size={14} className="text-[#6828a2]" />
-          <span>Dashboard</span>
-        </Link>
-
-        <form action={signOut}>
-          <PendingSubmitButton
-            pendingLabel="Signing out…"
-            className="group/signout !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
+        <div className="hidden items-center gap-2 md:flex">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
           >
-            <LogOut
-              size={14}
-              className="text-[#6828a2] transition-colors duration-100 group-hover/signout:text-[#e11d48] group-active/signout:text-[#be123c]"
-            />
-            <span>Sign out</span>
-          </PendingSubmitButton>
-        </form>
+            <CalendarCog size={14} className="text-[#6828a2]" />
+            <span>Event setup</span>
+          </Link>
+
+          <Link
+            href="/admin/submissions"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
+          >
+            <FolderGit2 size={14} className="text-[#6828a2]" />
+            <span>Submissions</span>
+          </Link>
+
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1b053e] transition-colors hover:bg-[#f2eafb]"
+          >
+            <LayoutDashboard size={14} className="text-[#6828a2]" />
+            <span>Dashboard</span>
+          </Link>
+
+          {signOutControl}
+        </div>
+
+        <AdminMobileNav signOutSlot={signOutControl} />
       </Navbar>
 
-      <div className="container-shell pb-20 pt-24 sm:pt-32">
+      <div className="container-shell pb-24 pt-20 sm:pb-20 sm:pt-32">
         {/* Warm Editorial Header */}
-        <header className="border-b border-[#e8e0d8] pb-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#6d627a]">
-            <p className="editorial text-[15px] italic text-[#6828a2] sm:text-[16px]">
-              Take Off With GenXCode
-            </p>
+        <header className="border-b border-[#e8e0d8] pb-4 sm:pb-6">
+          <p className="editorial text-[15px] italic text-[#6828a2] sm:text-base">
+            Take Off With GenXCode
+          </p>
 
-            <p className="font-mono text-[11px] text-[#5e536b] sm:text-[11.5px]">
-              Signed in as {firstName} · {staffCode}
-            </p>
-          </div>
-
-          <h1 className="editorial mt-2 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#1b053e] sm:text-5xl">
+          <h1 className="editorial mt-1 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#1b053e] sm:mt-2 sm:text-5xl">
             Event operations
           </h1>
 
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#524661] sm:text-[15px]">
+          <p className="mt-1 truncate font-mono text-xs text-[#5e536b]">
+            Signed in as {firstName} · {staffCode}
+          </p>
+
+          <p className="mt-2 text-sm leading-relaxed text-[#524661] sm:hidden">
+            Manage volunteers, live check-ins, and snack rules.
+          </p>
+          <p className="mt-3 hidden max-w-2xl text-[15px] leading-relaxed text-[#524661] sm:block">
             Assign gate and hospitality volunteers, monitor live check-in
             turnout, and enforce snack distribution rules.
           </p>
         </header>
 
-        {/* Feedback Banners */}
-        {params.saved && (
-          <div
-            role="status"
-            className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#bfe6c9] bg-[#eefaf1] px-4 py-3 text-xs font-semibold text-[#1b7a37] sm:text-sm"
-          >
-            <CheckCircle2 size={16} className="shrink-0" />
-            <span>{SAVED_MESSAGES[params.saved] ?? "Changes saved."}</span>
-          </div>
-        )}
-
-        {params.error && (
-          <div
-            role="alert"
-            className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#f5c2c7] bg-[#fff1f2] px-4 py-3 text-xs font-semibold text-[#be123c] sm:text-sm"
-          >
-            <AlertCircle size={16} className="shrink-0" />
-            <span>
-              {ERROR_MESSAGES[params.error] ??
-                "Check the form fields and try again."}
-            </span>
-          </div>
-        )}
-
         {/* Zero-Latency Live Workspace */}
-        <div className="min-w-0">
+        <div className="mt-4 min-w-0 sm:mt-6">
           <OperationsLiveWorkspace
             initialSummary={initialSummary}
             intervalMs={8000}
           />
         </div>
       </div>
+
+      {/* Fixed Bottom Toast Feedback (auto-strips ?saved= / ?error= from URL) */}
+      {params.saved && (
+        <FlashToast
+          key={`saved-${params.saved}`}
+          type="success"
+          message={SAVED_MESSAGES[params.saved] ?? "Changes saved."}
+        />
+      )}
+
+      {params.error && (
+        <FlashToast
+          key={`error-${params.error}`}
+          type="error"
+          message={
+            ERROR_MESSAGES[params.error] ??
+            "Check the form fields and try again."
+          }
+        />
+      )}
+
+      <BackToTopButton />
     </main>
   );
 }
