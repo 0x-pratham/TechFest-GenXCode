@@ -231,19 +231,19 @@ export default async function DashboardPage({
             </span>
           </h1>
 
-          <p className="mt-2 text-sm leading-relaxed text-[#76678a] sm:mt-3 sm:text-[15px]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#76678a] sm:mt-3 sm:text-[15px]">
             {isStaff
               ? "Staff credentials active—manage check-ins, refreshments, and schedules."
-              : "Your complimentary pass is confirmed. Keep your QR badge handy, pick your problem statement, and submit before the deadline."}
+              : "Complimentary First Anniversary pass active. Open your QR pass at check-in, lock your track, and submit on time."}
           </p>
         </div>
 
-        {/* Section 1: Identity & Pass Deck (Unified on mobile, 2-col on desktop) */}
+        {/* Section 1: Identity & Pass Deck */}
         <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
           {/* LEFT CARD: Participant / Staff Credential Card */}
-          <article className="flex flex-col justify-between rounded-2xl border border-[#eadff5] bg-white p-5 shadow-[0_10px_28px_rgba(34,4,75,0.04)] sm:rounded-[1.5rem] sm:p-7 lg:col-span-7">
+          <article className="flex flex-col justify-between rounded-2xl border border-[#eadff5] bg-white p-4 shadow-[0_10px_28px_rgba(34,4,75,0.04)] sm:rounded-[1.5rem] sm:p-7 lg:col-span-7">
             <div>
-              <div className="flex items-center justify-between gap-2 border-b border-[#f0e8f8] pb-3.5 sm:pb-4">
+              <div className="flex items-center justify-between gap-2 border-b border-[#f0e8f8] pb-3 sm:pb-4">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#5f2295]">
                     {isStaff ? "Staff credential" : "Participant credential"}
@@ -254,25 +254,25 @@ export default async function DashboardPage({
                   </p>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eefaf1] px-3 py-1 text-xs font-semibold text-[#1b7a37]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eefaf1] px-2.5 py-1 text-xs font-semibold text-[#1b7a37]">
                   <CheckCircle2 size={13} strokeWidth={2.4} />
                   <span>{isStaff ? "Active" : "Confirmed"}</span>
                 </span>
               </div>
 
-              <div className="mt-4 sm:mt-6">
+              <div className="mt-3.5 sm:mt-6">
                 <p className="text-xs text-[#76678a]">
                   {isStaff ? "Staff identifier" : "Application number"}
                 </p>
 
-                <p className="editorial mt-1 text-3xl font-bold tracking-tight text-[#220749] sm:text-4xl">
+                <p className="editorial mt-0.5 text-2xl font-bold tracking-tight text-[#220749] sm:mt-1 sm:text-4xl">
                   {isStaff
                     ? staffIdentifier
                     : registration?.application_number}
                 </p>
 
                 {!isStaff && (profile?.college || academicSummary) && (
-                  <p className="mt-1.5 text-xs text-[#76678a]">
+                  <p className="mt-1 text-xs text-[#76678a]">
                     {[profile?.college, academicSummary]
                       .filter(Boolean)
                       .join(" · ")}
@@ -280,9 +280,9 @@ export default async function DashboardPage({
                 )}
               </div>
 
-              {/* Mobile-only merged summary strip (replaces redundant ticket card on phones) */}
+              {/* Mobile-only merged summary strip */}
               {!isStaff && (
-                <dl className="mt-4 space-y-2.5 border-t border-[#f0e8f8] pt-3.5 text-xs lg:hidden">
+                <dl className="mt-3.5 space-y-2 border-t border-[#f0e8f8] pt-3 text-xs lg:hidden">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                     <dt className="flex shrink-0 items-center gap-1.5 text-[#76678a]">
                       {selectedProblem ? (
@@ -321,7 +321,7 @@ export default async function DashboardPage({
               )}
             </div>
 
-            {/* Action Footer inside Left Card (hidden on mobile for participants since sticky bar handles it) */}
+            {/* Action Footer inside Left Card */}
             <div
               className={`mt-5 border-t border-[#f0e8f8] pt-4 sm:mt-7 sm:pt-5 ${
                 isStaff
@@ -364,7 +364,7 @@ export default async function DashboardPage({
             </div>
           </article>
 
-          {/* RIGHT CARD: Ticket Summary / Staff Role Card (Desktop only to eliminate mobile duplication) */}
+          {/* RIGHT CARD: Ticket Summary / Staff Role Card (Desktop) */}
           <article className="hidden flex-col justify-between overflow-hidden rounded-[1.5rem] border border-[#e6dfd4] bg-gradient-to-b from-white via-[#fdfcfa] to-[#f7f4ee] text-[#1d1a18] shadow-[0_14px_40px_rgba(34,4,75,0.05)] lg:col-span-5 lg:flex">
             <div
               aria-hidden="true"
@@ -388,8 +388,8 @@ export default async function DashboardPage({
 
               <p className="mt-2 text-[14px] leading-relaxed text-[#6e665e]">
                 {isStaff
-                  ? "Live scanning and event operations access enabled."
-                  : "Includes hackathon access, 3 workshops, PromptWars, breakfast & refreshments."}
+                  ? "Your staff ID is separate from participant passes and grants live scanning and event management access."
+                  : "Includes full hackathon access, 3 expert workshops, PromptWars, morning breakfast, and refreshments."}
               </p>
 
               {!isStaff && (
@@ -469,92 +469,99 @@ export default async function DashboardPage({
           />
         )}
 
-        {/* Section 3: Event-Day Essentials (Horizontal swipe on mobile, 3-col grid on desktop) */}
+        {/* Section 3: Event-Day Essentials (Minimizable on mobile, always open on sm+) */}
         {!isStaff && (
-          <section className="rounded-2xl border border-[#eadff5] bg-white p-4 shadow-[0_10px_28px_rgba(34,4,75,0.03)] sm:rounded-[1.5rem] sm:p-8">
-            <div className="border-b border-[#f0e8f8] pb-3.5 sm:pb-5">
-              <p className="editorial text-sm italic text-[#5f2295] sm:text-base">
-                Good to know
-              </p>
-
-              <h2 className="editorial mt-0.5 text-xl font-bold tracking-tight text-[#220749] sm:text-3xl">
-                Event day essentials
-              </h2>
-            </div>
-
-            <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0">
-              <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
-                <div className="flex items-center gap-2.5 sm:block">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
-                    <QrCode size={16} />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
-                    Live QR entry pass
-                  </h3>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
-                  Refreshes every 30s—open{" "}
-                  <Link
-                    href="/dashboard/pass"
-                    className="font-semibold text-[#5f2295] underline decoration-[#c7a6f3] underline-offset-2"
-                  >
-                    My Pass
-                  </Link>{" "}
-                  live at the gate instead of using screenshots.
+          <details className="group rounded-2xl border border-[#eadff5] bg-white shadow-[0_10px_28px_rgba(34,4,75,0.03)] sm:open sm:rounded-[1.5rem] sm:p-8">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-4 sm:border-b sm:border-[#f0e8f8] sm:p-0 sm:pb-5">
+              <div>
+                <p className="editorial text-sm italic text-[#5f2295] sm:text-base">
+                  Good to know
                 </p>
+                <h2 className="editorial mt-0.5 text-lg font-bold tracking-tight text-[#220749] sm:text-3xl">
+                  Important information for event day
+                </h2>
+              </div>
+              <span className="rounded-lg border border-[#eadff5] bg-[#faf7ff] px-2.5 py-1 text-xs font-semibold text-[#5f2295] sm:hidden">
+                Toggle
+              </span>
+            </summary>
+
+            <div className="px-4 pb-4 sm:px-0 sm:pb-0">
+              <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0">
+                <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
+                  <div className="flex items-center gap-2.5 sm:block">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
+                      <QrCode size={16} />
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
+                      Gate check-in &amp; live QR pass
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
+                    Refreshes every 30s—open{" "}
+                    <Link
+                      href="/dashboard/pass"
+                      className="font-semibold text-[#5f2295] underline decoration-[#c7a6f3] underline-offset-2 hover:text-[#220749]"
+                    >
+                      My Pass
+                    </Link>{" "}
+                    directly at check-in instead of using screenshots.
+                  </p>
+                </div>
+
+                <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
+                  <div className="flex items-center gap-2.5 sm:block">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
+                      <Coffee size={16} />
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
+                      Complimentary meals &amp; sessions
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
+                    Breakfast, tea, and refreshments are included—show your QR
+                    pass at hospitality. All 3 workshops and PromptWars rounds
+                    are covered.
+                  </p>
+                </div>
+
+                <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
+                  <div className="flex items-center gap-2.5 sm:block">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
+                      <Laptop size={16} />
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
+                      What to carry &amp; submissions
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
+                    Carry laptop, charger, extension board &amp; college ID. Pick
+                    your track and upload in{" "}
+                    <Link
+                      href="/dashboard/submission"
+                      className="font-semibold text-[#5f2295] underline decoration-[#c7a6f3] underline-offset-2 hover:text-[#220749]"
+                    >
+                      Project Submission
+                    </Link>{" "}
+                    on time.
+                  </p>
+                </div>
               </div>
 
-              <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
-                <div className="flex items-center gap-2.5 sm:block">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
-                    <Coffee size={16} />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
-                    Meals &amp; sessions
-                  </h3>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
-                  Breakfast, tea, and refreshments are complimentary—show your
-                  QR pass at hospitality. Workshops &amp; PromptWars included.
-                </p>
-              </div>
-
-              <div className="min-w-[82%] shrink-0 snap-center rounded-xl border border-[#f0e8f8] bg-[#fcfaff] p-4 sm:min-w-0 sm:rounded-2xl sm:p-5">
-                <div className="flex items-center gap-2.5 sm:block">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#eadff5] bg-white text-[#5f2295] sm:h-9 sm:w-9 sm:rounded-xl">
-                    <Laptop size={16} />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#220749] sm:mt-3.5 sm:text-[15px]">
-                    Carry &amp; submit
-                  </h3>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#76678a]">
-                  Bring laptop, charger, extension cord &amp; college ID. Pick
-                  your problem statement and upload in{" "}
-                  <Link
-                    href="/dashboard/submission"
-                    className="font-semibold text-[#5f2295] underline decoration-[#c7a6f3] underline-offset-2"
-                  >
-                    Submission
-                  </Link>{" "}
-                  on time.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-col gap-1.5 rounded-xl border border-[#e6dfd4] bg-[#faf7f2] px-4 py-3 text-xs text-[#6e665e] sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="inline-flex items-center gap-2 font-medium text-[#1d1a18]">
-                <Sparkles size={14} className="shrink-0 text-[#5f2295]" />
-                <span>
-                  Live updates on the official WhatsApp channel—tap the corner
-                  button.
+              <div className="mt-3 flex flex-col gap-1.5 rounded-xl border border-[#e6dfd4] bg-[#faf7f2] px-4 py-3 text-xs text-[#6e665e] sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <span className="inline-flex items-center gap-2 font-medium text-[#1d1a18]">
+                  <Sparkles size={14} className="shrink-0 text-[#5f2295]" />
+                  <span>
+                    Live updates on the official WhatsApp channel—tap the corner
+                    button.
+                  </span>
                 </span>
-              </span>
-              <span className="font-semibold text-[#5f2295]">
-                Individual Entry · Take Off With GenXCode
-              </span>
+                <span className="font-semibold text-[#5f2295]">
+                  Individual Participation · Take Off With GenXCode
+                </span>
+              </div>
             </div>
-          </section>
+          </details>
         )}
       </section>
 
@@ -586,7 +593,7 @@ export default async function DashboardPage({
         />
       )}
 
-      {/* Floating WhatsApp Channel Button (lifted on mobile so it clears sticky bottom bar) */}
+      {/* Floating WhatsApp Channel Button */}
       <div className={!isStaff ? "[&>a]:!bottom-24 sm:[&>a]:!bottom-4" : ""}>
         <WhatsAppChannelFloat
           url={scheduleSettings?.whatsapp_channel_url ?? null}
