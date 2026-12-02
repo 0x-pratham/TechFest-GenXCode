@@ -7,6 +7,7 @@ import {
   Circle,
   Clock,
   Coffee,
+  ExternalLink,
   FolderGit2,
   Laptop,
   LogOut,
@@ -32,6 +33,10 @@ import {
 } from "@/lib/cache/event-data";
 
 export const dynamic = "force-dynamic";
+
+const HACK2SKILL_EVENT_URL =
+  process.env.NEXT_PUBLIC_HACK2SKILL_URL ||
+  "https://hack2skill.com/event/promptwars-x-gxctakeoff?utm_source=hack2skill&utm_medium=homepage";
 
 function SignOutButton() {
   return (
@@ -141,7 +146,7 @@ export default async function DashboardPage({
             </p>
 
             <h1 className="editorial mt-1 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#220749] sm:text-5xl">
-              Complete Hack2Skill registration to continue.
+              Have you registered at Hack2Skill?
             </h1>
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#76678a] sm:text-[15px]">
@@ -149,8 +154,8 @@ export default async function DashboardPage({
               <span className="font-mono font-semibold text-[#5f2295]">
                 {registration.application_number}
               </span>
-              ) is reserved. Register on Hack2Skill below to unlock your QR
-              pass, problem statements, and submission portal.
+              ) is ready. Register on Hack2Skill below or continue straight to
+              your dashboard.
             </p>
           </header>
 
@@ -246,6 +251,34 @@ export default async function DashboardPage({
               : "Complimentary First Anniversary pass active. Open your QR pass at check-in, lock your track, and submit on time."}
           </p>
         </div>
+
+        {/* Hack2Skill Prompt Strip — Participants */}
+        {!isStaff && (
+          <aside
+            aria-label="Hack2Skill registration"
+            className="flex flex-col gap-3 rounded-2xl border border-[#eadff5] bg-white p-4 shadow-[0_10px_28px_rgba(34,4,75,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4"
+          >
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#220749]">
+                Have you registered at Hack2Skill?
+              </p>
+              <p className="mt-0.5 text-xs text-[#76678a] sm:text-sm">
+                Complete your partner portal registration for Take Off With
+                GenXCode if you haven’t yet.
+              </p>
+            </div>
+
+            <a
+              href={HACK2SKILL_EVENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold sm:w-auto"
+            >
+              <span>Register Now</span>
+              <ExternalLink size={15} />
+            </a>
+          </aside>
+        )}
 
         {/* Section 1: Identity & Pass Deck */}
         <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
