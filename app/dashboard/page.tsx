@@ -10,6 +10,7 @@ import {
   FolderGit2,
   Laptop,
   LogOut,
+  MapPin,
   QrCode,
   ScanLine,
   Sparkles,
@@ -77,7 +78,9 @@ export default async function DashboardPage({
 
     supabase
       .from("registrations")
-      .select("id,application_number,status,hack2skill_registered")
+      .select(
+        "id,application_number,status,hack2skill_registered,hackathon_lab,hackathon_seat"
+      )
       .or(
         user.email
           ? `created_by.eq.${user.id},email.eq.${user.email}`
@@ -203,6 +206,12 @@ export default async function DashboardPage({
     .filter(Boolean)
     .join(" · ");
 
+  const day2Lab = registration?.hackathon_lab?.trim() || null;
+  const day2Seat = registration?.hackathon_seat?.trim() || null;
+  const day2SeatingText = day2Lab
+    ? `${day2Lab}${day2Seat ? ` · ${day2Seat}` : ""}`
+    : "Assign soon";
+
   return (
     <main className="min-h-screen bg-[#fcfaff] text-[#220749]">
       {/* Universal Floating Navbar with Sign Out Only */}
@@ -308,6 +317,20 @@ export default async function DashboardPage({
                           Choose below
                         </span>
                       )}
+                    </dd>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="flex items-center gap-1.5 text-[#76678a]">
+                      <MapPin size={13} className="shrink-0 text-[#6828a2]" />
+                      <span>Day 2 Lab &amp; Seat</span>
+                    </dt>
+                    <dd
+                      className={`font-semibold ${
+                        day2Lab ? "text-[#220749]" : "text-[#b45309]"
+                      }`}
+                    >
+                      {day2SeatingText}
                     </dd>
                   </div>
 
@@ -419,6 +442,18 @@ export default async function DashboardPage({
                           Choose below
                         </span>
                       )}
+                    </dd>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-[#837b72]">Day 2 Lab &amp; Seat</dt>
+
+                    <dd
+                      className={`font-semibold ${
+                        day2Lab ? "text-[#1d1a18]" : "text-[#b45309]"
+                      }`}
+                    >
+                      {day2SeatingText}
                     </dd>
                   </div>
 
