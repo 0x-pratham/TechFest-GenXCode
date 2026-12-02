@@ -16,9 +16,6 @@ export async function confirmHack2SkillRegistration(formData: FormData) {
   }
 
   const confirmed = formData.get("hack2skill_confirmed") === "on";
-  if (!confirmed) {
-    redirect("/dashboard?h2s_error=confirm");
-  }
 
   const { data: rpcOk, error: rpcError } = await supabase.rpc(
     "confirm_hack2skill_registration"
@@ -49,7 +46,7 @@ export async function confirmHack2SkillRegistration(formData: FormData) {
       .from("registrations")
       .update({
         hack2skill_registered: true,
-        hack2skill_confirmed_at: new Date().toISOString(),
+        hack2skill_confirmed_at: confirmed ? new Date().toISOString() : null,
       })
       .eq("id", registration.id);
 

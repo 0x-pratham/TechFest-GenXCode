@@ -1,4 +1,3 @@
-
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -89,7 +88,7 @@ export default async function SignupPage() {
         <form action={signOut}>
           <PendingSubmitButton
             pendingLabel="Signing out…"
-            className="group/signout !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
+            className="group/signout min-h-11 !transition-colors !duration-100 hover:!border-[#f5c2c7] hover:!from-[#fff8f8] hover:!via-[#fff1f2] hover:!to-[#ffe4e6] hover:!text-[#be123c] hover:!shadow-[0_4px_14px_rgba(225,29,72,0.12)] active:!scale-[0.98] active:!border-[#fda4af] active:!from-[#fff1f2] active:!via-[#ffe4e6] active:!to-[#fecdd3] active:!text-[#9f1239]"
           >
             <LogOut
               size={14}
@@ -100,19 +99,19 @@ export default async function SignupPage() {
         </form>
       </Navbar>
 
-      <section className="container-shell max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        <header className="mb-8 max-w-2xl">
-          <p className="editorial text-[16px] italic text-[#5f2295] sm:text-[18px]">
+      <section className="container-shell max-w-6xl px-4 pb-16 pt-20 sm:px-6 sm:pb-20 sm:pt-32 lg:px-8">
+        <header className="mb-6 max-w-2xl sm:mb-8">
+          <p className="editorial text-base italic text-[#5f2295] sm:text-[18px]">
             Take Off With GenXCode · Free Pass Registration
           </p>
 
-          <h1 className="editorial mt-1.5 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#220749] sm:text-5xl">
+          <h1 className="editorial mt-1 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#220749] sm:mt-1.5 sm:text-5xl">
             Complete your builder profile.
           </h1>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#76678a] sm:text-[15px]">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#76678a] sm:mt-3 sm:text-[15px]">
             Signed in as{" "}
-            <span className="font-semibold text-[#220749]">
+            <span className="break-all font-semibold text-[#220749]">
               {user.email}
             </span>
             . Fill in your academic details below to generate your complimentary
