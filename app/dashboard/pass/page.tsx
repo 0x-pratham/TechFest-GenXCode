@@ -9,6 +9,7 @@ import {
   FolderGit2,
   IdCard,
   Layers,
+  MapPin,
   QrCode,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +35,7 @@ export default async function DigitalPassPage() {
       .maybeSingle(),
     supabase
       .from("registrations")
-      .select("id,application_number,status")
+      .select("id,application_number,status,hackathon_lab,hackathon_seat")
       .eq("created_by", user.id)
       .eq("status", "confirmed")
       .order("created_at", { ascending: false })
@@ -62,6 +63,9 @@ export default async function DigitalPassPage() {
 
   const firstName = resolvedName.trim().split(/\s+/)[0] || "Builder";
 
+  const assignedLab = registration.hackathon_lab?.trim() || null;
+  const assignedSeat = registration.hackathon_seat?.trim() || null;
+
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#fcfaff] text-[#220749]">
       <Navbar>
@@ -86,6 +90,8 @@ export default async function DigitalPassPage() {
               branch={profile?.branch ?? null}
               studyYear={profile?.study_year ?? null}
               city={profile?.city ?? null}
+              hackathonLab={assignedLab}
+              hackathonSeat={assignedSeat}
             />
           </div>
 
@@ -106,7 +112,7 @@ export default async function DigitalPassPage() {
               </p>
             </div>
 
-            {/* Credential & Track Summary Row */}
+            {/* Credential, Track & Day 2 Seating Grid */}
             <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#eadff5] bg-white p-4 shadow-[0_8px_28px_rgba(27,5,62,0.03)] sm:grid-cols-2 sm:p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eefaf1] text-[#1b7a37]">
@@ -143,6 +149,39 @@ export default async function DigitalPassPage() {
                       </Link>
                     )}
                   </div>
+                </div>
+              </div>
+
+              {/* Day 2 Hackathon Seating (Full-Width Row inside Summary Card) */}
+              <div className="flex items-start gap-3 border-t border-[#f0e8f8] pt-3 sm:col-span-2">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                    assignedLab
+                      ? "border-[#dfcdf5] bg-[#f6f0fd] text-[#6828a2]"
+                      : "border-[#f3d9a4] bg-[#fffbeb] text-[#b45309]"
+                  }`}
+                >
+                  <MapPin size={17} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#7a6f88]">
+                    Day 2 Hackathon Seating · 6th Dec
+                  </p>
+                  {assignedLab ? (
+                    <p className="mt-0.5 text-sm font-bold text-[#1b053e]">
+                      {assignedLab}
+                      {assignedSeat ? (
+                        <span className="ml-2 rounded-md border border-[#dfcdf5] bg-[#faf7ff] px-2 py-0.5 font-mono text-xs font-semibold text-[#6828a2]">
+                          Seat {assignedSeat}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#b45309]">
+                      <Clock size={14} />
+                      <span>Assign soon</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

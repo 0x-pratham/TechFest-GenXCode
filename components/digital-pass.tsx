@@ -21,6 +21,8 @@ interface DigitalPassProps {
   branch?: string | null;
   studyYear?: string | null;
   city?: string | null;
+  hackathonLab?: string | null;
+  hackathonSeat?: string | null;
 }
 
 const PASS_ACCESS_LIST = [
@@ -40,6 +42,8 @@ export function DigitalPass({
   branch,
   studyYear,
   city,
+  hackathonLab,
+  hackathonSeat,
 }: DigitalPassProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -231,6 +235,10 @@ export function DigitalPass({
   const academicLine = [branch?.trim(), studyYear?.trim()]
     .filter(Boolean)
     .join(" · ");
+
+  const seatingLabel = hackathonLab?.trim()
+    ? `${hackathonLab.trim()}${hackathonSeat?.trim() ? ` · ${hackathonSeat.trim()}` : ""}`
+    : "Assign soon";
 
   return (
     <div
@@ -465,6 +473,17 @@ export function DigitalPass({
                     }`}
                   />
                 </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#dfd8cc] pt-2.5 text-xs">
+                <span className="text-[#756d65]">Day 2 Lab &amp; Seat</span>
+                <span
+                  className={`font-semibold ${
+                    hackathonLab?.trim() ? "text-[#1b053e]" : "text-[#b45309]"
+                  }`}
+                >
+                  {seatingLabel}
+                </span>
               </div>
             </div>
 
