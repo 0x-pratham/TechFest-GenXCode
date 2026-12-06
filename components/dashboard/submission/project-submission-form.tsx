@@ -81,7 +81,7 @@ export function ProjectSubmissionForm({
 
           {lockedProblem ? (
             <div className="mt-1.5 flex items-center justify-between gap-3 rounded-xl border border-[#dfcdf5] bg-[#faf7ff] px-4 py-3">
-              <div className="min-w-0">
+              <div class="min-w-0">
                 <p className="text-sm font-semibold text-[#1b053e]">
                   {lockedProblem.title}
                 </p>
@@ -233,8 +233,8 @@ export function ProjectSubmissionForm({
         <div className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="presentation" className={ADMIN_LABEL_CLASS}>
-              Presentation file{" "}
-              {submission?.presentation_path ? "(optional replacement)" : "*"}
+              Presentation file
+              {submission?.presentation_path ? " (optional replacement)" : " (optional)"}
             </label>
             {submission?.presentation_path && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1b7a37]">
@@ -249,7 +249,6 @@ export function ProjectSubmissionForm({
             type="file"
             name="presentation"
             accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-            required={!submission?.presentation_path}
             onChange={handleFileChange}
             className={ADMIN_FIELD_CLASS}
           />
