@@ -81,7 +81,7 @@ export function ProjectSubmissionForm({
 
           {lockedProblem ? (
             <div className="mt-1.5 flex items-center justify-between gap-3 rounded-xl border border-[#dfcdf5] bg-[#faf7ff] px-4 py-3">
-              <div class="min-w-0">
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#1b053e]">
                   {lockedProblem.title}
                 </p>
