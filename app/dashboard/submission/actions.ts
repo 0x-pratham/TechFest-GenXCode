@@ -137,12 +137,7 @@ export async function saveProjectSubmission(formData: FormData) {
     presentationPath = storagePath;
   }
 
-  if (!presentationPath) {
-    redirect("/dashboard/submission?error=file");
-  }
-
   const nowIso = new Date().toISOString();
-
   const { error: saveError } = await supabase
     .from("project_submissions")
     .upsert(
