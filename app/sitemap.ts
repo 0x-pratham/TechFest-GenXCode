@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { IS_WEBSITE_SHUTDOWN } from "@/lib/site-shutdown";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = (
@@ -6,6 +7,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ).replace(/\/$/, "");
 
   const lastModified = new Date();
+
+  if (IS_WEBSITE_SHUTDOWN) {
+    return [
+      {
+        url: baseUrl,
+        lastModified,
+        changeFrequency: "monthly",
+        priority: 1.0,
+      },
+    ];
+  }
 
   const publicRoutes: Array<{
     path: string;

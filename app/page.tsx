@@ -7,41 +7,56 @@ import { ScheduleSection } from "@/components/schedule-section";
 import { ExperienceSection } from "@/components/experience-section";
 import { CtaSection } from "@/components/cta-section";
 import { SiteFooter } from "@/components/site-footer";
+import { EventShutdownView } from "@/components/event-shutdown-view";
+import { IS_WEBSITE_SHUTDOWN } from "@/lib/site-shutdown";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedDestination } from "@/lib/auth/get-authenticated-destination";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://techfest.genxcode.in";
 
-export const metadata: Metadata = {
-  title: "Take Off With GenXCode | Build What Matters",
-  description:
-    "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    url: "/",
-    title: "Take Off With GenXCode | Build What Matters",
-    description:
-      "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
-    images: [
-      {
-        url: "/genxcode-hackathon-team.png",
-        width: 1200,
-        height: 630,
-        alt: "Take Off With GenXCode — AI Workshop, PromptWars & Pitching",
+export const metadata: Metadata = IS_WEBSITE_SHUTDOWN
+  ? {
+      title: "Take Off With GenXCode | Event Concluded",
+      description:
+        "Take Off With GenXCode has concluded. Thank you to all students, sponsors, and JSPM University Pune.",
+      alternates: {
+        canonical: "/",
       },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Take Off With GenXCode | Build What Matters",
-    description:
-      "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
-    images: ["/genxcode-hackathon-team.png"],
-  },
-};
+      robots: {
+        index: true,
+        follow: false,
+      },
+    }
+  : {
+      title: "Take Off With GenXCode | Build What Matters",
+      description:
+        "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
+      alternates: {
+        canonical: "/",
+      },
+      openGraph: {
+        url: "/",
+        title: "Take Off With GenXCode | Build What Matters",
+        description:
+          "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
+        images: [
+          {
+            url: "/genxcode-hackathon-team.png",
+            width: 1200,
+            height: 630,
+            alt: "Take Off With GenXCode — AI Workshop, PromptWars & Pitching",
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Take Off With GenXCode | Build What Matters",
+        description:
+          "Three days of AI workshops, PromptWars hackathon, and live pitching. Celebrate one year of GenXCode by Cosmolix.",
+        images: ["/genxcode-hackathon-team.png"],
+      },
+    };
 
 const HOME_JSON_LD = {
   "@context": "https://schema.org",
@@ -128,6 +143,11 @@ const HOME_JSON_LD = {
           "@type": "Organization",
           name: "Google for Developers",
         },
+        {
+          "@type": "Organization",
+          name: "Gipitronix Pvt ltd",
+          url: "https://www.gipitronix.com/home.php",
+        },
       ],
       offers: {
         "@type": "Offer",
@@ -185,6 +205,10 @@ const COMMON_QUESTIONS = [
 ];
 
 export default async function Home() {
+  if (IS_WEBSITE_SHUTDOWN) {
+    return <EventShutdownView />;
+  }
+
   // 1. Fetch data & auth state
   const supabase = await createClient();
   const destination = await getAuthenticatedDestination(supabase);
